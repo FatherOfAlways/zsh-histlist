@@ -1,17 +1,21 @@
-# zsh-histlist
+<div align="center">
+  <img src="assets/icon-dark.svg" alt="zsh-histlist icon" width="128">
+  <h1>zsh-histlist</h1>
+  <p>A PSReadLine-style history list for zsh, like PowerShell's `ListView` predictions. As you type, a list of past commands that contain what you've typed appears under the prompt. The matching part is highlighted, and you can select an entry with the arrow keys.</p>
+</div>
 
-> [!WARNING]  
-> If you come across this project, please be advised that it was entirely vibecoded for my own personal use. I do not offer support for it nor take responsibility for any damage that might be incurred by its use. Thank you. 
-
-A PSReadLine-style history list for zsh, like PowerShell's `ListView` predictions. As you type, a list of past commands that contain what you've typed appears under the prompt. The matching part is highlighted, and you can select an entry with the arrow keys.
-
-```
+```zsh
 ❯ brew in
    brew info arq                                                         2026-11-21 14:02
  > brew install --cask ghostty                                           2026-11-18 09:47
    brew install fzf                                                      2026-11-02 18:30
    [2/14]
 ```
+
+## Disclaimer
+
+> [!WARNING]  
+> If you come across this project, please be advised that it was entirely vibecoded for my own personal use. I do not offer support for it nor take responsibility for any damage that might be incurred by its use. Thank you. 
 
 ## Features
 
