@@ -5,8 +5,8 @@
 # Optional: only commands whose last run succeeded; rank by frequency.
 #
 # Requirements: zsh 5.9+
-# Load order:  after zsh-autosuggestions and zsh-history-substring-search,
-#              before zsh-syntax-highlighting.
+# Load order:  after zsh-autosuggestions, before zsh-syntax-highlighting.
+#              (zsh-history-substring-search can be loaded anywhere.)
 
 (( ${+_HISTLIST_LOADED} )) && return
 typeset -g _HISTLIST_LOADED=1
@@ -410,7 +410,7 @@ _histlist_up() {
     zle .up-line-or-history
   fi
   _histlist_hss=1 _histlist_hssbuf=$BUFFER
-  _histlist_accept                              # walking history: no list until you edit
+  _histlist_hide                                # walking history: no list until you edit
 }
 _histlist_down() {
   _histlist_move 1 && return
@@ -420,7 +420,7 @@ _histlist_down() {
     zle .down-line-or-history
   fi
   _histlist_hss=1 _histlist_hssbuf=$BUFFER
-  _histlist_accept                              # walking history: no list until you edit
+  _histlist_hide                                # walking history: no list until you edit
 }
 zle -N histlist-up   _histlist_up
 zle -N histlist-down _histlist_down
@@ -435,9 +435,16 @@ _histlist_selected() { (( _histlist_sel )) && [[ $BUFFER == "$_histlist_selbuf" 
 # (The list itself is removed by the next update, which also catches the copy
 # zsh-autosuggestions puts back when a widget leaves the line unchanged.)
 _histlist_accept() {
+  _histlist_hide
+  CURSOR=$#BUFFER
+}
+
+# Close the list until you edit, without touching the cursor. Used when ↑/↓
+# walk history: on a multi-line command they move between its lines first,
+# so the cursor must stay where history-substring-search put it.
+_histlist_hide() {
   _histlist_comp=1 _histlist_compbuf=$BUFFER
   _histlist_invalidate
-  CURSOR=$#BUFFER
 }
 
 typeset -gi _histlist_in_enter=0

@@ -36,13 +36,18 @@ A PSReadLine-style history list for zsh, like PowerShell's `ListView` prediction
    cp zsh-histlist.plugin.zsh ~/.zsh/plugins/zsh-histlist/
    ```
 
-2. Source it in `~/.zshrc`. Load order matters: it must come after zsh-autosuggestions and zsh-history-substring-search, and before zsh-syntax-highlighting.
+2. Source it in `~/.zshrc`. Load order matters for two plugins:
+
+   - **zsh-autosuggestions** must be sourced **before** zsh-histlist, because the plugin wraps some of its functions when it loads.
+   - **zsh-syntax-highlighting** should come **after** zsh-histlist, as its README asks for every plugin that defines widgets.
+
+   zsh-history-substring-search can go anywhere, for example after zsh-syntax-highlighting as its own README suggests. The plugin looks for it when you press ↑/↓, not when it loads.
 
    ```zsh
    source /opt/homebrew/share/zsh-autosuggestions/zsh-autosuggestions.zsh
-   source /opt/homebrew/share/zsh-history-substring-search/zsh-history-substring-search.zsh
    source ~/.zsh/plugins/zsh-histlist/zsh-histlist.plugin.zsh
    source /opt/homebrew/share/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh
+   source /opt/homebrew/share/zsh-history-substring-search/zsh-history-substring-search.zsh
    ```
 
 3. Open a new terminal window.
@@ -74,6 +79,8 @@ The list only opens when you edit the line: typing, deleting, pasting, undo, and
 - while you walk history with ↑/↓ (a recalled command doesn't open the list)
 - after Tab, Enter or Esc on the list
 - after completion (completion moving through its own menu doesn't count as an edit)
+
+When ↑/↓ walk history and the recalled command spans several lines, they first move the cursor between its lines, and only go on to the next history entry from the first (↑) or last (↓) line. That's history-substring-search's normal behaviour, and the plugin leaves the cursor where it puts it.
 
 Selecting a row replaces the line with that command. The list keeps showing results for what you originally typed until you edit the line yourself.
 

@@ -25,3 +25,7 @@ logs
 
 # VSCode
 *.code-workspace
+# zsh-histlist test output
+test/results.txt
+test/raw/
+__pycache__/
