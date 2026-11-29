@@ -29,9 +29,9 @@ autoload -Uz add-zle-hook-widget add-zsh-hook
 : ${HISTLIST_TIME_FORMAT:='%Y-%m-%d %H:%M'}      # strftime format
 : ${HISTLIST_TIME_STYLE:='fg=8'}
 : ${HISTLIST_WIDTH:=75}                          # max row width, % of the terminal
-# Enter on a selected row: 0 = put it on the line and close the list (like Tab)
-#                          1 = run it straight away
-: ${HISTLIST_ENTER_RUNS:=0}
+# Enter on a selected row: 1 = run it straight away
+#                          0 = put it on the line and close the list (like → / Tab)
+: ${HISTLIST_ENTER_RUNS:=1}
 
 # Only list commands whose last run succeeded
 : ${HISTLIST_SUCCESS_ONLY:=1}
@@ -426,7 +426,7 @@ zle -N histlist-up   _histlist_up
 zle -N histlist-down _histlist_down
 
 # ==== Tab / Enter ===========================================================
-typeset -g _histlist_tab_orig=expand-or-complete _histlist_enter_orig=accept-line
+typeset -g _histlist_tab_orig=expand-or-complete _histlist_enter_orig=accept-line _histlist_right_orig=forward-char
 
 # Is a row selected (and still on the line unchanged)?
 _histlist_selected() { (( _histlist_sel )) && [[ $BUFFER == "$_histlist_selbuf" ]] }
@@ -496,6 +496,22 @@ _histlist_enter() {
 zle -N histlist-tab   _histlist_tab
 zle -N histlist-enter _histlist_enter
 
+# →: on a selected row with the cursor at the end, put it on the line and close
+# the list. Otherwise → does what it normally does (move the cursor, or accept
+# zsh-autosuggestions' ghost text, which handles this widget like forward-char).
+typeset -gi _histlist_in_right=0
+_histlist_right() {
+  if (( ! _histlist_in_right )) && _histlist_selected && (( CURSOR == $#BUFFER )); then
+    _histlist_accept
+    return
+  fi
+  local w=$_histlist_right_orig
+  (( _histlist_in_right )) && w=forward-char
+  local -i _histlist_in_right=1
+  zle $w -- "$@"
+}
+zle -N histlist-right _histlist_right
+
 # Esc: close the list and drop the selection (back to what you typed)
 _histlist_escape() {
   (( $#_histlist_items )) || return 0
@@ -537,6 +553,14 @@ _histlist_bind_accept_keys() {
     [[ $cur == (undefined-key|histlist-*) ]] || _histlist_enter_orig=$cur
     bindkey -- '^M' histlist-enter
   fi
+  # → (only if it does the usual: forward-char or similar)
+  local k
+  for k in '^[[C' '^[OC' ${terminfo[kcuf1]}; do
+    cur=${${(z)"$(bindkey -- $k)"}[-1]}
+    [[ $cur == (forward-char|vi-forward-char|undefined-key|histlist-right) ]] || continue
+    [[ $cur == (undefined-key|histlist-right) ]] || _histlist_right_orig=$cur
+    bindkey -- $k histlist-right
+  done
   # Esc on its own (only if nothing else uses it, e.g. vi mode)
   cur=${${(z)"$(bindkey -- '^[')"}[-1]}
   [[ $cur == (undefined-key|histlist-escape) ]] && bindkey -- '^[' histlist-escape
@@ -588,6 +612,9 @@ _histlist_log_enabled && _histlist_log_sync
 # Hide the ghost text while moving through the list
 typeset -ga ZSH_AUTOSUGGEST_CLEAR_WIDGETS
 ZSH_AUTOSUGGEST_CLEAR_WIDGETS+=( histlist-up histlist-down )
+# → accepts the ghost text like forward-char does (when no row is selected)
+typeset -ga ZSH_AUTOSUGGEST_ACCEPT_WIDGETS
+ZSH_AUTOSUGGEST_ACCEPT_WIDGETS+=( histlist-right )
 
 # Don't paste the list into the command when accepting the ghost text
 for _histlist_f in _zsh_autosuggest_accept _zsh_autosuggest_partial_accept _zsh_autosuggest_execute; do

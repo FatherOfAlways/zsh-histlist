@@ -14,7 +14,7 @@ A PSReadLine-style history list for zsh, like PowerShell's `ListView` prediction
 
 - **Substring matching:** finds history entries that contain what you typed anywhere, not only at the start. Matching ignores case.
 - **Highlighting:** every occurrence of what you typed is highlighted in each row.
-- **Keyboard selection:** ↑/↓ move through the list, and the selected command goes on the line. Tab or Enter keeps it, and Esc goes back to what you typed.
+- **Keyboard selection:** ↑/↓ move through the list, and the selected command goes on the line. Enter runs it, → or Tab keeps it on the line so you can edit it first, and Esc goes back to what you typed.
 - **Scrolling:** up to 100 results, 8 visible at a time, with a `[n/total]` counter below the list.
 - **Timestamps:** when each command was last run, right-aligned on its row.
 - **Successful commands only:** commands whose last run failed (typos, wrong paths, …) are left out.
@@ -56,10 +56,11 @@ Any settings (see [Configuration](#configuration)) go before the `source` line.
 
 ### `bindkey` lines in your `.zshrc`
 
-The plugin binds ↑, ↓, Tab, Enter and Esc. Plugins and `.zshrc` lines that run later can bind those keys again, for example `bindkey '^[[A' history-substring-search-up` or fzf binding Tab. So the plugin checks the bindings again at the first prompt, as follows:
+The plugin binds ↑, ↓, →, Tab, Enter and Esc. Plugins and `.zshrc` lines that run later can bind those keys again, for example `bindkey '^[[A' history-substring-search-up` or fzf binding Tab. So the plugin checks the bindings again at the first prompt, as follows:
 
 - **↑ / ↓:** taken over if they're bound to a history widget (history-substring-search, `up-line-or-history`, …). Any other custom binding is left alone.
 - **Tab / Enter:** whatever they were bound to (for example `fzf-completion`) is remembered, and it still runs whenever the list isn't involved.
+- **→:** taken over only if it's bound to `forward-char` (the default). It still moves the cursor and accepts zsh-autosuggestions' ghost text whenever no row is selected.
 - **Esc:** taken only if nothing else uses it on its own, so vi mode is left alone.
 
 ## Usage
@@ -68,8 +69,9 @@ The plugin binds ↑, ↓, Tab, Enter and Esc. Plugins and `.zshrc` lines that r
 |---|---|---|---|
 | **↓** | Select the first row | Next row (the view scrolls). Past the last row, back to what you typed | Walk history (history-substring-search) |
 | **↑** | Select the last row | Previous row. Above the first row, back to what you typed | Walk history (history-substring-search) |
+| **→** | Move the cursor / accept the ghost text | With the cursor at the end: keep the selected command on the line and close the list. Otherwise: move the cursor | Move the cursor / accept the ghost text |
 | **Tab** | Normal completion. The list hides while completion's menu is open | Keep the selected command on the line and close the list | Normal completion |
-| **Enter** | Run the line | Keep the selected command on the line and close the list (see `HISTLIST_ENTER_RUNS`) | Run the line |
+| **Enter** | Run the line | Run the selected command (see `HISTLIST_ENTER_RUNS`) | Run the line |
 | **Esc** | Close the list | Close the list and go back to what you typed | Nothing |
 | **Ctrl-C** | Cancel the line and clear the list | Cancel the line and clear the list | Cancel the line |
 
@@ -77,7 +79,7 @@ The list only opens when you edit the line: typing, deleting, pasting, undo, and
 
 - at a new prompt
 - while you walk history with ↑/↓ (a recalled command doesn't open the list)
-- after Tab, Enter or Esc on the list
+- after →, Tab or Esc on the list
 - after completion (completion moving through its own menu doesn't count as an edit)
 
 When ↑/↓ walk history and the recalled command spans several lines, they first move the cursor between its lines, and only go on to the next history entry from the first (↑) or last (↓) line. That's history-substring-search's normal behaviour, and the plugin leaves the cursor where it puts it.
@@ -125,7 +127,7 @@ Styles use zsh's highlight syntax: `fg=…`, `bg=…`, `bold`, `underline`, `sta
 
 | Setting | Default | Description |
 |---|---|---|
-| `HISTLIST_ENTER_RUNS` | `0` | Enter on a selected row: `0` = keep it on the line and close the list (like Tab), `1` = run it straight away |
+| `HISTLIST_ENTER_RUNS` | `1` | Enter on a selected row: `1` = run it straight away, `0` = keep it on the line and close the list (like → and Tab) |
 | `HISTLIST_KEYTIMEOUT` | `10` | How long zsh waits after Esc, in 1/100 s (zsh's own default is `40`). `''` = leave `KEYTIMEOUT` alone. See [Esc and KEYTIMEOUT](#esc-and-keytimeout). |
 
 ### Successful commands only
@@ -214,14 +216,14 @@ You don't need this section to use the plugin. It's here for debugging and chang
 
 ### Functions and widgets it defines
 
-- **Widgets:** `histlist-up`, `histlist-down`, `histlist-tab`, `histlist-enter`, `histlist-escape`, `histlist-clear`.
+- **Widgets:** `histlist-up`, `histlist-down`, `histlist-right`, `histlist-tab`, `histlist-enter`, `histlist-escape`, `histlist-clear`.
 - **Functions and variables:** all functions and variables are prefixed `_histlist_`. Settings are prefixed `HISTLIST_`.
 
 ## Troubleshooting
 
 **↑/↓ walk history instead of the list.** Run `bindkey '^[[A'` in a new terminal window. It should print `histlist-up`. If it shows something else, check that the plugin is sourced and that nothing rebinds the arrows to a widget other than a history one. The plugin only takes over arrows bound to history widgets.
 
-**Tab or Enter behave oddly.** Check `bindkey '^I'` and `bindkey '^M'`. They should show `histlist-tab` and `histlist-enter`. Then `echo $_histlist_tab_orig $_histlist_enter_orig` shows what they fall back to, for example `fzf-completion accept-line`.
+**→, Tab or Enter behave oddly.** Check `bindkey '^[[C'`, `bindkey '^I'` and `bindkey '^M'`. They should show `histlist-right`, the widget Tab normally runs (for example `fzf-completion`; Tab only switches to `histlist-tab` while a row is selected) and `histlist-enter`. Then `echo $_histlist_right_orig $_histlist_tab_orig $_histlist_enter_orig` shows what they fall back to, for example `forward-char fzf-completion accept-line`.
 
 **A command I use is missing from the list.** Its most recent run probably exited with a non-zero status. Check it with `grep -F 'the command' ~/.local/share/zsh-histlist/runs | tail -1`. Run it successfully once, add its exit status to `HISTLIST_OK_STATUS`, or set `HISTLIST_SUCCESS_ONLY=0`.
 

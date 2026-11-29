@@ -25,6 +25,10 @@ logs
 
 # VSCode
 *.code-workspace
+
+# zsh-histlist 
+README_LOCAL.md
+
 # zsh-histlist test output
 test/results.txt
 test/raw/

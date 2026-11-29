@@ -43,7 +43,7 @@ _ht_dump() {
   (( ++_ht_n ))
   {
     print -r -- "  [dump $_ht_n] LASTWIDGET=$LASTWIDGET  sel=$_histlist_sel  KEYTIMEOUT=$KEYTIMEOUT  esc-key=$(bindkey '^[')"
-    print -r -- "    BUFFER=${(qq)BUFFER}"
+    print -r -- "    BUFFER=${(qq)BUFFER}  CURSOR=$CURSOR"
     print -r -- "    POSTDISPLAY=${(qqqq)POSTDISPLAY}"
     print -r -- "    items=(${(j: | :)_histlist_items})"
     print -rl -- "    hl: "${^region_highlight}
@@ -62,7 +62,7 @@ _ht_status() { print -r -- "  [run log]"; sed 's/^/    /' $HISTLIST_LOG 2>&1 } >
 cd $ZDOTDIR/files
 '''.replace('BREW', BREW).replace('PLUGIN', PLUGIN)
 
-K = dict(UP='\x1b[A', DOWN='\x1b[B', RIGHT='\x1b[C', TAB='\t', BS='\x7f',
+K = dict(UP='\x1b[A', DOWN='\x1b[B', RIGHT='\x1b[C', LEFT='\x1b[D', TAB='\t', BS='\x7f',
          ENTER='\r', CTRLC='\x03', DUMP='\x18d', CTRLU='\x15', ESC='\x1b')
 
 SCENARIOS = [
@@ -75,7 +75,11 @@ SCENARIOS = [
                                            'BS', 'SNAP', 'DUMP', 'UP', 'SNAP', 'DUMP']),
     ('accept ghost text with right',      ['git st', 'DUMP', 'RIGHT', 'DUMP']),
     ('tab completion hides list',         ['echo al', 'DUMP', 'TAB', 'DUMP', 'TAB', 'DUMP', 'x', 'DUMP']),
-    ('select + enter fills the line',     ['echo alp', 'DOWN', 'ENTER', 'DUMP', 'ENTER', 'WAIT', 'DUMP']),
+    ('select + enter runs it',            ['echo alp', 'DOWN', 'ENTER', 'WAIT', 'DUMP', '_ht_status', 'ENTER', 'WAIT']),
+    ('enter fills the line when HISTLIST_ENTER_RUNS=0', ['HISTLIST_ENTER_RUNS=0', 'ENTER', 'WAIT',
+                                           'echo alp', 'DOWN', 'ENTER', 'DUMP', 'ENTER', 'WAIT', 'DUMP']),
+    ('select + right fills the line',     ['git', 'DOWN', 'RIGHT', 'DUMP', ' x', 'DUMP']),
+    ('select, left, right only moves cursor', ['git', 'DOWN', 'LEFT', 'LEFT', 'RIGHT', 'DUMP', 'RIGHT', 'DUMP', 'RIGHT', 'DUMP']),
     ('select + tab fills the line',       ['git', 'DOWN', 'TAB', 'DUMP', ' x', 'DUMP']),
     ('tab completion: cycle + screen',    ['echo al', 'SNAP', 'TAB', 'SNAP', 'DUMP', 'TAB', 'SNAP', 'DUMP',
                                            'TAB', 'SNAP', 'DUMP', 'TAB', 'SNAP', 'DUMP', 'x', 'SNAP', 'DUMP']),
@@ -105,7 +109,7 @@ SCENARIOS = [
     ('scroll through 12 results',         ['scroll', 'SNAP', 'DUMP'] + ['DOWN'] * 9 + ['SNAP', 'DUMP', 'DOWN', 'DOWN', 'DOWN', 'DOWN', 'SNAP', 'DUMP', 'UP', 'SNAP', 'DUMP']),
     ('select + tab, then tab completes again', ['echo al', 'DOWN', 'TAB', 'DUMP', 'CTRLU', 'echo al', 'TAB', 'TAB', 'TAB', 'SNAP', 'DUMP']),
     ('timestamps + selected row',         ['git', 'SNAP', 'DUMP', 'DOWN', 'DOWN', 'SNAP', 'DUMP']),
-    ('bindings after first prompt',       ['for k in "^[[A" "^[OA" "^[[B" "^[OB" "^I" "^M"; do bindkey $k; done >> $HT_LOG; print -r -- "tab->$_histlist_tab_orig enter->$_histlist_enter_orig fzf_default_completion->$fzf_default_completion" >> $HT_LOG', 'ENTER', 'WAIT']),
+    ('bindings after first prompt',       ['for k in "^[[A" "^[OA" "^[[B" "^[OB" "^[[C" "^[OC" "^I" "^M"; do bindkey $k; done >> $HT_LOG; print -r -- "tab->$_histlist_tab_orig enter->$_histlist_enter_orig fzf_default_completion->$fzf_default_completion" >> $HT_LOG', 'ENTER', 'WAIT']),
 ]
 TRACE = set()
 
