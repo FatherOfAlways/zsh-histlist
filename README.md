@@ -36,11 +36,10 @@
 
 ## Installation
 
-1. Copy the plugin somewhere permanent:
+1. Clone the repository:
 
    ```sh
-   mkdir -p ~/.zsh/plugins/zsh-histlist
-   cp zsh-histlist.plugin.zsh ~/.zsh/plugins/zsh-histlist/
+   git clone https://github.com/FatherOfAlways/zsh-histlist.git ~/.zsh/plugins/zsh-histlist
    ```
 
 2. Source it in `~/.zshrc`. Load order matters for two plugins:
@@ -247,6 +246,12 @@ python3 test/run-tests.py
 ```
 
 Results go to `test/results.txt`, and the raw terminal output of each scenario goes to `test/raw/`. Lines starting with `!!` mark problems, such as a shell error printed on screen or zsh exiting early.
+
+## Updating
+
+```sh
+git -C ~/.zsh/plugins/zsh-histlist pull && exec zsh
+```
 
 ## Uninstalling
 
