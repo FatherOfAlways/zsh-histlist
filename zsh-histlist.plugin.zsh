@@ -573,7 +573,9 @@ _histlist_bind_once() {
 _histlist_bind_keys
 
 # ==== Hooks =================================================================
-_histlist_finish() { _histlist_off=1; _histlist_strip; zle -R }
+# Line accepted: nothing after the command may stay on screen (our list, or
+# ghost text), or it would be left in the scrollback as if it had been run.
+_histlist_finish() { _histlist_off=1; _histlist_strip; POSTDISPLAY=''; zle -R }
 
 # Ctrl-C at the prompt doesn't run line-finish, so clear the list here.
 # The edit line can only be changed from a widget, so the trap calls one.
@@ -609,9 +611,10 @@ precmd_functions=( _histlist_precmd ${precmd_functions:#_histlist_precmd} )
 _histlist_log_enabled && _histlist_log_sync
 
 # ==== zsh-autosuggestions integration =======================================
-# Hide the ghost text while moving through the list
+# Hide the ghost text while moving through the list, and on Enter (like
+# accept-line: otherwise the ghost text is put back and stays in the scrollback)
 typeset -ga ZSH_AUTOSUGGEST_CLEAR_WIDGETS
-ZSH_AUTOSUGGEST_CLEAR_WIDGETS+=( histlist-up histlist-down )
+ZSH_AUTOSUGGEST_CLEAR_WIDGETS+=( histlist-up histlist-down histlist-enter )
 # → accepts the ghost text like forward-char does (when no row is selected)
 typeset -ga ZSH_AUTOSUGGEST_ACCEPT_WIDGETS
 ZSH_AUTOSUGGEST_ACCEPT_WIDGETS+=( histlist-right )

@@ -109,6 +109,7 @@ SCENARIOS = [
     ('scroll through 12 results',         ['scroll', 'SNAP', 'DUMP'] + ['DOWN'] * 9 + ['SNAP', 'DUMP', 'DOWN', 'DOWN', 'DOWN', 'DOWN', 'SNAP', 'DUMP', 'UP', 'SNAP', 'DUMP']),
     ('select + tab, then tab completes again', ['echo al', 'DOWN', 'TAB', 'DUMP', 'CTRLU', 'echo al', 'TAB', 'TAB', 'TAB', 'SNAP', 'DUMP']),
     ('timestamps + selected row',         ['git', 'SNAP', 'DUMP', 'DOWN', 'DOWN', 'SNAP', 'DUMP']),
+    ('enter leaves no ghost text behind', ['cd /tmp', 'ENTER', 'WAIT', 'cd', 'SNAP', 'ENTER', 'WAIT', 'SNAP']),
     ('bindings after first prompt',       ['for k in "^[[A" "^[OA" "^[[B" "^[OB" "^[[C" "^[OC" "^I" "^M"; do bindkey $k; done >> $HT_LOG; print -r -- "tab->$_histlist_tab_orig enter->$_histlist_enter_orig fzf_default_completion->$fzf_default_completion" >> $HT_LOG', 'ENTER', 'WAIT']),
 ]
 TRACE = set()
