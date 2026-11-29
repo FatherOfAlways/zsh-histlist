@@ -1,5 +1,8 @@
 # zsh-histlist
 
+> [!WARNING]  
+> If you come across this project, please be advised that it was entirely vibecoded for my own personal use. I do not offer support for it nor take responsibility for any damage that might be incurred by its use. Thank you. 
+
 A PSReadLine-style history list for zsh, like PowerShell's `ListView` predictions. As you type, a list of past commands that contain what you've typed appears under the prompt. The matching part is highlighted, and you can select an entry with the arrow keys.
 
 ```
@@ -19,7 +22,7 @@ A PSReadLine-style history list for zsh, like PowerShell's `ListView` prediction
 - **Timestamps:** when each command was last run, right-aligned on its row.
 - **Successful commands only:** commands whose last run failed (typos, wrong paths, …) are left out.
 - **Frequency ranking:** commands you run often and recently come first. A run's weight fades over time.
-- **Works alongside:** zsh-autosuggestions, zsh-history-substring-search, zsh-syntax-highlighting, fzf's Tab completion and zsh's completion menu (including `menu select`).
+- **Works alongside:** *zsh-autosuggestions*, *zsh-history-substring-search*, *zsh-syntax-highlighting*, *fzf's* Tab completion and *zsh's* completion menu (including `menu select`).
 
 ## Requirements
 
